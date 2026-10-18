@@ -20,8 +20,23 @@ const subjectsFileName = "subjects.json";
 
 app.get('/api/subjects', (req, res) => {
   try {
-    const exams = JSON.parse(fs.readFileSync(subjectsFileName, "utf-8"));
-    res.send(exams);
+    const subjects = JSON.parse(fs.readFileSync(subjectsFileName, "utf-8"));
+    const result = subjects.map((subject: Subject) => {
+      const questions = [...subject.questions];
+
+      for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+      }
+
+      return {
+        ...subject,
+        questions: questions.slice(0, 100)
+      };
+    });
+
+    res.send(result);
   } catch(error: unknown) {
     if (error instanceof Error) {
       res.status(500);
