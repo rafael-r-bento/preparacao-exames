@@ -120,6 +120,8 @@ export class Home implements OnInit {
     this.quizForm.enable();
     this.showStatusAnswers.set(false);
     this.selectedIndexTab.set(0);
+
+    this.scrollToTop();
   }
 
   computeScore() {
