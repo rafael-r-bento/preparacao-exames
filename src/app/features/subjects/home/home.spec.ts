@@ -626,7 +626,6 @@ describe('Home', () => {
 
       await fixture.whenStable();
 
-      // Aguarda a animação de troca de abas do Angular Material.
       await new Promise(resolve => setTimeout(resolve, 600));
 
       fixture.detectChanges();

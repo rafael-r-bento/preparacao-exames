@@ -83,11 +83,18 @@ a[mat-list-item].active {
   margin: 16px auto 16px auto;
 }
 
-.status-answer {
-  margin-left: 16px;
-}
-
 pre {
   line-height: 1.1 !important;
   font-variant-ligatures: none;
+}
+
+.alternatives-radio-group {
+  display: flex;
+  flex-direction: column;
+  margin: 15px 0;
+  align-items: flex-start;
+}
+
+.alternative-radio-button {
+  margin: 5px;
 }
