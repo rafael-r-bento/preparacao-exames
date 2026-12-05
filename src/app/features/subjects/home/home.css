@@ -74,11 +74,6 @@ a[mat-list-item].active {
   cursor: pointer !important;
 }
 
-.btn-back-to-top {
-  display: block;
-  margin: 0px 16px 32px auto;
-}
-
 .btn-compute-score {
   margin: 16px auto 16px auto;
 }
