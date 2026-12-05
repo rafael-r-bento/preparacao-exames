@@ -18,6 +18,7 @@ import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { SubjectService } from '../subject-service';
 import { Subject } from '../subject';
+import { EssaysList } from './essays-list/essays-list';
 
 type AnswerForm = FormGroup<{
   answer: FormControl<string>;
@@ -27,6 +28,7 @@ type AnswerForm = FormGroup<{
   imports: [
     AsyncPipe,
     DecimalPipe,
+    EssaysList,
     FormsModule,
     MatButtonModule,
     MatChipsModule,

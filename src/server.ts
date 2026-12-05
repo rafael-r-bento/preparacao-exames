@@ -6,17 +6,41 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
-import { Subject } from './app/features/subjects/subject';
+import { Ollama } from 'ollama'
+import { Agent } from 'undici';
+import { Essay, Subject } from './app/features/subjects/subject';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
-app.use(express.json());
 const angularApp = new AngularNodeAppEngine();
 
+app.use(express.json());
+
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 
 const subjectsFileName = "subjects.json";
+
+const dispatcher = new Agent({
+  headersTimeout: 900000,
+  bodyTimeout: 900000,
+});
+
+const ollama = new Ollama({
+  host: 'http://127.0.0.1:11434',
+  fetch: (input, init) => fetch(input, {
+    ...init,
+    dispatcher,
+    signal: AbortSignal.timeout(900000),
+  } as RequestInit & { dispatcher: Agent }),
+});
+
+const PORT = 3000;
+const MODEL = 'qwen3.5:9b';
+
+const ESSAYS_PATH = path.resolve('public/essays');
+const RESULTS_PATH = path.resolve('data/resultado');
 
 app.get('/api/subjects', (req, res) => {
   try {
@@ -67,6 +91,229 @@ app.patch('/api/subjects', (req, res) => {
     }
   }
 });
+
+app.post('/api/evaluate-essay', async (req, res) => {
+  try {
+    const { folderName } = req.body;
+
+    if (
+      typeof folderName !== 'string' ||
+      !/^[\p{L}\p{N}_-]+$/u.test(folderName)
+    ) {
+      res.status(400).json({
+        error: 'Invalid folder name',
+      });
+      return;
+    }
+
+    const essayPath = path.resolve(ESSAYS_PATH, folderName);
+
+    const [statement, answer] = await Promise.all([
+      fs.promises.readFile(
+        path.join(essayPath, 'entrada.txt'),
+        'utf-8'
+      ),
+      fs.promises.readFile(
+        path.join(essayPath, 'resposta.txt'),
+        'utf-8'
+      ),
+    ]);
+
+    if (!statement.trim() || !answer.trim()) {
+      res.status(400).json({
+        error: 'Statement or answer file is empty',
+      });
+      return;
+    }
+
+    const prompt = createPrompt(
+      folderName,
+      statement,
+      answer
+    );
+
+    const response = await ollama.chat({
+      model: MODEL,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+      think: false,
+      options: {
+        temperature: 0,
+        num_predict: 2048,
+      },
+    });
+
+    const correction = response.message.content;
+
+    const score = extractScore(correction);
+    const date = new Date().toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+
+    const resultPath = path.join(
+      RESULTS_PATH,
+      folderName
+    );
+
+    await fs.promises.mkdir(resultPath, {
+      recursive: true,
+    });
+
+    await fs.promises.writeFile(
+      path.join(resultPath, 'correcao.txt'),
+      correction,
+      'utf-8'
+    );
+
+    const updatedCount = updateEssay(
+      folderName,
+      score,
+      date
+    );
+
+    res.json({
+      folderName,
+      score,
+      date,
+    });
+
+  } catch (error) {
+    console.error('Evaluation error:', error);
+
+    const code = (error as NodeJS.ErrnoException).code;
+
+    if (code === 'ENOENT') {
+      res.status(404).json({
+        error: 'Essay folder or required files not found',
+      });
+      return;
+    }
+
+    res.status(500).json({
+      error: error instanceof Error
+        ? error.message
+        : 'Failed to evaluate essay',
+    });
+  }
+});
+
+function extractScore(content: string): number | null {
+  const match = content.match(
+    /NOTA\s*:\s*(10(?:[,.]0+)?|[0-9](?:[,.][0-9]+)?)/i
+  );
+
+  if (!match) return null;
+
+  const score = Number(match[1].replace(',', '.'));
+
+  return score >= 0 && score <= 10 ? score : null;
+}
+
+
+function createPrompt(
+  title: string,
+  statement: string,
+  answer: string
+): string {
+  return `
+Você é um avaliador especializado em provas discursivas.
+
+Sua tarefa é corrigir a resposta do candidato considerando
+o enunciado e os critérios técnicos exigidos.
+
+TÍTULO DA DISCURSIVA:
+${title}
+
+ENUNCIADO:
+${statement}
+
+RESPOSTA DO CANDIDATO:
+${answer}
+
+CRITÉRIOS DE AVALIAÇÃO:
+
+1. Atendimento ao comando da questão.
+2. Domínio do conteúdo técnico.
+3. Precisão conceitual.
+4. Capacidade de argumentação.
+5. Clareza, coesão e coerência textual.
+
+INSTRUÇÕES:
+
+- Atribua uma nota de 0 a 10.
+- Identifique os aspectos corretamente abordados.
+- Identifique erros conceituais.
+- Aponte aspectos importantes que foram omitidos.
+- Explique onde o candidato pode melhorar.
+- Considere exclusivamente o conteúdo solicitado no enunciado.
+- Não atribua pontos por informações irrelevantes.
+- Seja rigoroso, como um examinador do CEBRASPE.
+
+FORMATO OBRIGATÓRIO DA RESPOSTA:
+
+NOTA: X.X/10
+
+PONTOS POSITIVOS:
+[Descrição]
+
+PONTOS NEGATIVOS:
+[Descrição]
+
+ANÁLISE DOS CRITÉRIOS:
+[Análise detalhada]
+
+SUGESTÕES DE MELHORIA:
+[Descrição]
+
+AVALIAÇÃO FINAL:
+[Conclusão sobre o desempenho do candidato]
+`;
+}
+
+function updateEssay(
+  folderName: string,
+  score: number | null,
+  date: string
+): number {
+  const subjects: Subject[] = JSON.parse(
+    fs.readFileSync(subjectsFileName, 'utf-8')
+  );
+
+  let updatedCount = 0;
+
+  for (const subject of subjects) {
+    for (const essay of subject.essays ?? []) {
+      if (essay.folderName === folderName) {
+        essay.score = score;
+        essay.date = date;
+        updatedCount++;
+      }
+    }
+  }
+
+  if (updatedCount === 0) {
+    throw new Error(`Essay not found: ${folderName}`);
+  }
+
+  fs.writeFileSync(
+    subjectsFileName,
+    JSON.stringify(subjects, null, 2),
+    'utf-8'
+  );
+
+  return updatedCount;
+}
 
 /**
  * Serve static files from /browser

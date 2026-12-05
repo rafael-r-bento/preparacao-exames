@@ -84,6 +84,11 @@
           }
         </main>
       </mat-tab>
+      <mat-tab label="Discursivas" [disabled]="(subjectSelected()?.essays?.length ?? 0) === 0">
+        <main>
+          <app-essays-list [essays]="subjectSelected()?.essays ?? []"></app-essays-list>
+        </main>
+      </mat-tab>
     </mat-tab-group>
   </mat-sidenav-content>
 </mat-sidenav-container>

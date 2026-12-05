@@ -3,6 +3,7 @@ export interface Subject {
   score: number;
   contentFile: string;
   questions: Question[];
+  essays: Essay[];
 }
 
 export interface Question {
@@ -11,4 +12,11 @@ export interface Question {
   contentFile: string;
   alternatives: string[];
   answer: string;
+}
+
+export interface Essay {
+  title: string;
+  folderName: string;
+  date: string;
+  score: number | null;
 }

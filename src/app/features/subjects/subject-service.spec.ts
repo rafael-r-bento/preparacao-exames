@@ -27,7 +27,8 @@ describe('SubjectService', () => {
           alternatives: ['Framework', 'Library', 'Language'],
           answer: 'Framework'
         }
-      ]
+      ],
+      essays: []
     }
   ];
 

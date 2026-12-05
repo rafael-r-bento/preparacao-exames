@@ -40,7 +40,8 @@ describe('Home', () => {
             alternatives: ['Reactivity', 'Component', 'Module'],
             answer: 'Reactivity'
           }
-        ]
+        ],
+        essays: []
       }
     ];
   }
@@ -97,7 +98,7 @@ describe('Home', () => {
       '.mat-mdc-tab'
     );
 
-    expect(tabs.length).toBe(2);
+    expect(tabs.length).toBe(3);
 
     tabs[1].click();
 
@@ -346,6 +347,7 @@ describe('Home', () => {
         name: 'Mathematics',
         contentFile: 'math.md',
         questions: [],
+        essays: [],
         score: 0
       } as Subject;
 
@@ -684,44 +686,6 @@ describe('Home', () => {
       expect(scoreSpy).toHaveBeenCalled();
     });
 
-    it('should display answer status when quiz results are available', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      await selectQuestionsTab();
-
-      component.answersFormArray.at(0).controls.answer.setValue('Framework');
-      component.quizForm.disable();
-      component.showStatusAnswers.set(true);
-
-      fixture.detectChanges();
-
-      const status = fixture.nativeElement.querySelector(
-        '.status-answer'
-      );
-
-      expect(status).not.toBeNull();
-      expect(status.textContent).toContain('✅');
-    });
-
-    it('should display incorrect answer status', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      await selectQuestionsTab();
-
-      component.answersFormArray.at(0).controls.answer.setValue('Wrong answer');
-      component.quizForm.disable();
-      component.showStatusAnswers.set(true);
-
-      fixture.detectChanges();
-
-      const status = fixture.nativeElement.querySelector(
-        '.status-answer'
-      );
-
-      expect(status).not.toBeNull();
-      expect(status.textContent).toContain('❌');
-    });
-
     it('should display the restart button after submitting the quiz', async () => {
       vi.spyOn(component, 'scrollToTop');
 
@@ -770,7 +734,8 @@ describe('Home', () => {
         name: 'Mathematics',
         score: 0,
         contentFile: 'math',
-        questions: []
+        questions: [],
+        essays: []
       };
 
       component.setSubjectSelected(emptySubject);

@@ -1,0 +1,84 @@
+.essays-table {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.essays-table th {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.essays-table td {
+  color: #334155;
+  font-size: 13px;
+  padding: 8px 14px;
+  height: 38px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.essays-table tr.mat-mdc-row:nth-child(even) {
+  background: #fafbfd;
+}
+
+.essays-table tr.mat-mdc-row:hover {
+  background: #eff6ff;
+}
+
+.essays-table tr.mat-mdc-row:last-child td {
+  border-bottom: none;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.score-badge {
+  display: inline-block;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-good {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.score-medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.score-low {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.mat-column-score {
+  width: 32px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.mat-column-run {
+  width: 32px;
+  text-align: center;
+}
+
+button mat-spinner {
+  display: inline-block;
+}

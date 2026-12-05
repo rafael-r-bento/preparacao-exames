@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Subject } from './subject';
+import { Essay, Subject } from './subject';
 
 @Service()
 export class SubjectService {
@@ -17,5 +17,11 @@ export class SubjectService {
 
   getContent(contentFile: string): Observable<string | null> {
     return this.http.get(`/${contentFile}.txt`, { responseType: 'text' });
+  }
+
+  evaluateEssay(folderName: string): Observable<Essay> {
+    return this.http.post<Essay>(
+      '/api/evaluate-essay', { folderName }
+    );
   }
 }

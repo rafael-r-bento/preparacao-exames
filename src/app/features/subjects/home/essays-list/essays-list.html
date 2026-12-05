@@ -1,0 +1,40 @@
+<table mat-table [dataSource]="dataSourceTable()" class="essays-table">
+  <ng-container matColumnDef="title">
+    <th mat-header-cell *matHeaderCellDef>Título</th>
+    <td mat-cell *matCellDef="let row">{{row.title}}</td>
+  </ng-container>
+  <ng-container matColumnDef="date">
+    <th mat-header-cell *matHeaderCellDef>Data</th>
+    <td mat-cell *matCellDef="let row">{{row.date}}</td>
+  </ng-container>
+  <ng-container matColumnDef="score">
+    <th mat-header-cell *matHeaderCellDef>Nota</th>
+    <td mat-cell *matCellDef="let row">
+      <span
+        class="score-badge"
+        [class.score-good]="row.score >= 9"
+        [class.score-medium]="row.score >= 7 && row.score < 9"
+        [class.score-low]="row.score < 7">
+        {{row.score + "/10"}}
+      </span>
+    </td>
+  </ng-container>
+  <ng-container matColumnDef="run">
+    <th mat-header-cell *matHeaderCellDef>Avaliar</th>
+    <td mat-cell *matCellDef="let row">
+      <button
+        matMiniFab
+        [disabled]="loading() !== null"
+        (click)="evaluateEssay(row)"
+        aria-label="Run Ollama to evaluate essay">
+        @if (loading() === row.folderName) {
+          <mat-spinner diameter="22"></mat-spinner>
+        } @else {
+          <mat-icon>play_arrow</mat-icon>
+        }
+      </button>
+    </td>
+  </ng-container>
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
