@@ -50,7 +50,9 @@ export class EssaysList {
 
   openEssayDialog(essay: Essay): void {
     this.dialog.open(EssayDialog, {
-      data: essay
+      data: essay,
+      width: '720px',
+      maxWidth: '95vw'
     });
   }
 
