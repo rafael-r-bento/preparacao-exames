@@ -30,13 +30,15 @@ export class EssayDialog {
 
     if (!answer.trim()) return 0;
 
-    return answer.split(/\r?\n/).reduce((total, paragraph) => {
-      if (!paragraph.trim()) {
-        return total + 1;
-      }
+    return answer
+      .split(/\r?\n\s*\r?\n/)
+      .reduce((total, paragraph) => {
+        const text = paragraph.replace(/\r?\n/g, '').trim();
 
-      return total + Math.ceil(paragraph.length / 65);
-    }, 0);
+        if (!text) return total;
+
+        return total + Math.ceil(text.length / 60);
+      }, 0);
   }
 
   close(): void {
