@@ -25,6 +25,20 @@ export class EssayDialog {
     MatDialogRef<EssayDialog>
   );
 
+  get answerLines(): number {
+    const answer = this.essay.answer ?? '';
+
+    if (!answer.trim()) return 0;
+
+    return answer.split(/\r?\n/).reduce((total, paragraph) => {
+      if (!paragraph.trim()) {
+        return total + 1;
+      }
+
+      return total + Math.ceil(paragraph.length / 60);
+    }, 0);
+  }
+
   close(): void {
     this.dialogRef.close();
   }

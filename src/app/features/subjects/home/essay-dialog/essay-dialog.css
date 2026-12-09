@@ -3,7 +3,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .evaluation-header small {
@@ -28,9 +28,14 @@
   margin-bottom: 16px;
 }
 
+.essay-section small {
+  opacity: 0.7;
+}
+
 pre {
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 0;
 }
