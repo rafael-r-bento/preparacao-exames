@@ -35,7 +35,7 @@ export class EssayDialog {
         return total + 1;
       }
 
-      return total + Math.ceil(paragraph.length / 60);
+      return total + Math.ceil(paragraph.length / 65);
     }, 0);
   }
 
