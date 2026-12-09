@@ -6,7 +6,6 @@
 
 main {
   flex: 1 0 auto !important;
-  padding: 16px;
 }
 
 .subjects-sidenav-container {
@@ -75,7 +74,7 @@ a[mat-list-item].active {
 }
 
 .btn-compute-score {
-  margin: 16px auto 16px auto;
+  margin: 16px auto 32px auto;
 }
 
 pre {
