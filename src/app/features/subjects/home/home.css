@@ -6,7 +6,7 @@
 
 main {
   flex: 1 0 auto !important;
-  margin: 16px;
+  padding: 16px;
 }
 
 .subjects-sidenav-container {
