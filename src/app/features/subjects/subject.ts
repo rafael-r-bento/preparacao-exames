@@ -19,4 +19,7 @@ export interface Essay {
   folderName: string;
   date: string;
   score: number | null;
+  statement?: string;
+  answer?: string;
+  correction?: string | null;
 }

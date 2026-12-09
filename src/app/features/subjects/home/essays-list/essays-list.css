@@ -75,7 +75,7 @@
   font-weight: bold;
 }
 
-.mat-column-run {
+.mat-column-view, .mat-column-run {
   width: 32px;
   text-align: center;
 }

@@ -15,8 +15,19 @@
         [class.score-good]="row.score >= 9"
         [class.score-medium]="row.score >= 7 && row.score < 9"
         [class.score-low]="row.score < 7">
-        {{row.score + "/10"}}
+        {{ row.score | number:'1.1-1' }}/10
       </span>
+    </td>
+  </ng-container>
+  <ng-container matColumnDef="view">
+    <th mat-header-cell *matHeaderCellDef>Visualizar</th>
+    <td mat-cell *matCellDef="let row">
+      <button
+        matMiniFab
+        (click)="viewEssay(row)"
+        aria-label="View essay">
+        <mat-icon>visibility</mat-icon>
+      </button>
     </td>
   </ng-container>
   <ng-container matColumnDef="run">

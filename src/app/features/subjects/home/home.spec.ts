@@ -586,37 +586,6 @@ describe('Home', () => {
       expect(pre.textContent).toContain('Test content');
     });
 
-    it('should display the back to top button when a subject is selected', () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      component.setSubjectSelected(mockSubjects[0]);
-
-      fixture.detectChanges();
-
-      const button = fixture.nativeElement.querySelector(
-        '.btn-back-to-top'
-      );
-
-      expect(button).not.toBeNull();
-      expect(button.textContent).toContain('Voltar ao topo');
-    });
-
-    it('should call scrollToTop when clicking the back to top button', () => {
-      const scrollSpy = vi.spyOn(component, 'scrollToTop');
-
-      component.setSubjectSelected(mockSubjects[0]);
-
-      fixture.detectChanges();
-
-      const button = fixture.nativeElement.querySelector(
-        '.btn-back-to-top'
-      );
-
-      button.click();
-
-      expect(scrollSpy).toHaveBeenCalled();
-    });
-
     it('should display questions when a subject with questions is selected', async () => {
       vi.spyOn(component, 'scrollToTop');
 

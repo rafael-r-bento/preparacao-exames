@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>
+  Avaliação da discursiva
+</h2>
+
+<mat-dialog-content>
+
+  <div class="evaluation-header">
+    <div>
+      <strong>{{ essay.folderName }}</strong>
+      <small>Data da última avaliação: {{ essay.date }}</small>
+    </div>
+
+    <div class="score">
+      @if (essay.score !== null) {
+        {{ essay.score | number:'1.1-1' }}/10
+      } @else {
+        Nota indisponível
+      }
+    </div>
+  </div>
+
+  <section class="essay-section">
+    <h3>ENUNCIADO</h3>
+    <pre>{{ essay.statement }}</pre>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <section class="essay-section">
+    <h3>RESPOSTA DO CANDIDATO</h3>
+    <pre>{{ essay.answer }}</pre>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <section class="essay-section">
+    <h3>CORREÇÃO</h3>
+    <pre>{{ essay.correction }}</pre>
+  </section>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton="filled" (click)="close()">
+    Fechar
+  </button>
+</mat-dialog-actions>

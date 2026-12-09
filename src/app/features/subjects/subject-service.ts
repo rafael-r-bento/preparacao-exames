@@ -19,6 +19,12 @@ export class SubjectService {
     return this.http.get(`/${contentFile}.txt`, { responseType: 'text' });
   }
 
+  viewEssay(folderName: string): Observable<Essay> {
+    return this.http.get<Essay>(
+      `/api/essays/${encodeURIComponent(folderName)}`
+    );
+  }
+
   evaluateEssay(folderName: string): Observable<Essay> {
     return this.http.post<Essay>(
       '/api/evaluate-essay', { folderName }

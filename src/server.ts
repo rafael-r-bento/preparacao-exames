@@ -208,6 +208,84 @@ app.post('/api/evaluate-essay', async (req, res) => {
   }
 });
 
+app.get('/api/essays/:folderName', async (req, res) => {
+  try {
+    const { folderName } = req.params;
+
+    if (!/^[\p{L}\p{N}_-]+$/u.test(folderName)) {
+      res.status(400).json({
+        error: 'Invalid folder name',
+      });
+      return;
+    }
+
+    const subjects: Subject[] = JSON.parse(
+      await fs.promises.readFile(subjectsFileName, 'utf-8')
+    );
+
+    const essay = subjects
+      .flatMap(subject => subject.essays ?? [])
+      .find(essay => essay.folderName === folderName);
+
+    if (!essay) {
+      res.status(404).json({
+        error: 'Essay not found',
+      });
+      return;
+    }
+
+    const essayPath = path.join(ESSAYS_PATH, folderName);
+
+    const [statement, answer] = await Promise.all([
+      fs.promises.readFile(
+        path.join(essayPath, 'entrada.txt'),
+        'utf-8'
+      ),
+      fs.promises.readFile(
+        path.join(essayPath, 'resposta.txt'),
+        'utf-8'
+      ),
+    ]);
+
+    const correctionPath = path.join(
+      RESULTS_PATH,
+      folderName,
+      'correcao.txt'
+    );
+
+    let correction: string | null = null;
+
+    try {
+      correction = await fs.promises.readFile(
+        correctionPath,
+        'utf-8'
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        throw error;
+      }
+    }
+
+    res.json({
+      ...essay,
+      statement,
+      answer,
+      correction,
+    });
+
+  } catch (error) {
+    console.error('Essay visualization error:', error);
+
+    const code = (error as NodeJS.ErrnoException).code;
+
+    res.status(code === 'ENOENT' ? 404 : 500).json({
+      error: code === 'ENOENT'
+        ? 'Essay files not found'
+        : 'Failed to load essay',
+    });
+  }
+});
+
 function extractScore(content: string): number | null {
   const match = content.match(
     /NOTA\s*:\s*(10(?:[,.]0+)?|[0-9](?:[,.][0-9]+)?)/i
