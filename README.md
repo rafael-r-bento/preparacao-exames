@@ -108,7 +108,7 @@ dentro de `data/resultado/`. Por exemplo, ao finalizar a avaliação da questão
 `simulado_abc_001`, o arquivo contendo o *feedback* gerado pelo modelo estará disponível em
 `data/resultado/simulado_abc_001/correcao.txt`.
 
-O botão **Visualizar**, disponível em cada linha de questão discursiva, abre um modal com o
+O botão de visualizar, disponível em cada linha de questão discursiva, abre um modal com o
 enunciado, a resposta do candidato e a correção gerada pelo modelo.
 
 ## Scripts de apoio
