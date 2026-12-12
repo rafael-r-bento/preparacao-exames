@@ -18,11 +18,16 @@ main {
 }
 
 .subjects-sidenav {
-  border-radius: 0px;
+  border-radius: 0;
 }
 
 .subjects-sidenav-content {
   padding: 1em;
+}
+
+.subjects-nav-list {
+  padding-bottom: 0;
+  padding-top: 0;
 }
 
 .score-good {
@@ -38,9 +43,8 @@ main {
   background-color: #f44336 !important;
 }
 
-.subjects-nav-list {
-  padding-bottom: 0;
-  padding-top: 0;
+a[mat-list-item].active {
+  background-color: #e3f2fd;
 }
 
 ::ng-deep .mat-mdc-list-item .mdc-list-item__primary-text {
@@ -61,27 +65,10 @@ main {
   padding-bottom: 6px !important;
 }
 
-a[mat-list-item].active {
-  background-color: #e3f2fd;
-}
-
 ::ng-deep .mat-mdc-nav-list .mat-mdc-list-item {
   border-radius: 0 !important;
 }
 
 ::ng-deep .mat-mdc-chip-action {
   cursor: pointer !important;
-}
-
-.btn-compute-score {
-  margin: 16px auto 32px auto;
-}
-
-pre {
-  line-height: 1.1 !important;
-  font-variant-ligatures: none;
-}
-
-.alternative-radio-button {
-  margin-right: 15px;
 }

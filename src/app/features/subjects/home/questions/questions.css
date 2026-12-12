@@ -1,0 +1,12 @@
+.btn-compute-score {
+  margin: 16px auto 32px auto;
+}
+
+pre {
+  line-height: 1.1 !important;
+  font-variant-ligatures: none;
+}
+
+.alternative-radio-button {
+  margin-right: 15px;
+}

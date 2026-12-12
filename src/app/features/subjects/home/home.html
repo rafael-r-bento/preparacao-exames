@@ -14,73 +14,43 @@
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content id="sidenav-content" class="subjects-sidenav-content">
-    <mat-tab-group
-      [selectedIndex]="selectedIndexTab()"
-      (selectedIndexChange)="selectedIndexTab.set($event)"
-      (selectedTabChange)="verifyQuizFormReset($event)"
-      >
-      <mat-tab label="Conteúdo">
-        @if (subjectSelected()) {
-        <main>
-          <pre>{{ subjectSelectedContent() }}</pre>
-        </main>
-        } @else {
-        <main>
-          <pre>{{ announcements() }}</pre>
-        </main>
-        }
-      </mat-tab>
-      <mat-tab label="Questões">
-        <main>
-          @if (subjectSelected()?.questions.length! > 0 && answersFormArray?.length === subjectSelected()?.questions?.length) {
-          <form [formGroup]="quizForm">
-            <div formArrayName="answers">
-              @for (question of subjectSelected()?.questions; let i = $index; track question.exam + question.id) {
-              <div [formGroupName]="i">
-                <p>Questão: {{ question.id }} ({{ question.exam }})</p>
-                <pre>{{ loadQuestionContent(question.contentFile) | async }}</pre>
-                <mat-radio-group formControlName="answer" aria-label="Select an option">
-                  @for (alternative of question.alternatives; track $index) {
-                  <mat-radio-button [value]="alternative" class="alternative-radio-button">{{ alternative }}</mat-radio-button>
-                  }
-                  @if (showStatusAnswers()) {
-                  <span>
-                    {{ isAnswerCorrect(i, question.answer) ? '✅' : '❌' }}
-                  </span>
-                  }
-                </mat-radio-group>
-              </div>
-              }
-            </div>
-          </form>
-          }
-          @if (subjectSelected() && subjectSelectedContent()) {
-          @if (!showStatusAnswers()) {
-          <button
-            matButton="outlined"
-            class="btn-compute-score"
-            (click)="computeScore()">
-            Finalizar
-          </button>
-          } @else {
-          <button
-            matButton="outlined"
-            class="btn-compute-score"
-            (click)="resetQuiz()">
-            Reiniciar
-          </button>
-          }
-          }
-        </main>
-      </mat-tab>
-      <mat-tab label="Discursivas" [disabled]="(subjectSelected()?.essays?.length ?? 0) === 0">
-        <main>
-          <app-essays-list
-            [essays]="subjectSelected()?.essays ?? []"
-            (essayEvaluated)="loadSubjects()">
-          </app-essays-list>
-        </main>
-      </mat-tab>
-    </mat-tab-group>
+<mat-tab-group
+  [selectedIndex]="selectedIndexTab()"
+  (selectedIndexChange)="selectedIndexTab.set($event)">
+
+  <mat-tab label="Conteúdo">
+    <main>
+      <app-content
+        [content]="subjectSelected()
+          ? subjectSelectedContent()
+          : announcements()">
+      </app-content>
+    </main>
+  </mat-tab>
+
+  <mat-tab label="Questões">
+    <main>
+      <app-questions
+        [subject]="subjectSelected()"
+        [active]="selectedIndexTab() === 1"
+        (quizEvaluated)="loadSubjects()">
+      </app-questions>
+    </main>
+  </mat-tab>
+
+  <mat-tab
+    label="Discursivas"
+    [disabled]="(subjectSelected()?.essays?.length ?? 0) === 0">
+
+    <main>
+      <app-essays-list
+        [essays]="subjectSelected()?.essays ?? []"
+        (essayEvaluated)="loadSubjects()">
+      </app-essays-list>
+    </main>
+
+  </mat-tab>
+
+</mat-tab-group>
   </mat-sidenav-content>
 </mat-sidenav-container>

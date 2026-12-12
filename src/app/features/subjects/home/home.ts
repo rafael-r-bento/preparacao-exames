@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { AsyncPipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   FormArray,
   FormControl,
@@ -18,6 +18,8 @@ import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { SubjectService } from '../subject-service';
 import { Subject } from '../subject';
+import { Content } from './content/content';
+import { Questions } from './questions/questions';
 import { EssaysList } from './essays-list/essays-list';
 
 type AnswerForm = FormGroup<{
@@ -26,7 +28,7 @@ type AnswerForm = FormGroup<{
 
 @Component({
   imports: [
-    AsyncPipe,
+    Content,
     DecimalPipe,
     EssaysList,
     FormsModule,
@@ -37,6 +39,7 @@ type AnswerForm = FormGroup<{
     MatSidenavModule,
     MatTabsModule,
     MatToolbarModule,
+    Questions,
     ReactiveFormsModule
   ],
   selector: 'app-home',
@@ -49,28 +52,10 @@ export class Home implements OnInit {
   subjectSelected = signal<Subject | null>(null);
   subjectSelectedContent = signal<string | null>(null);
   announcements = signal<string | null>(null);
-  questionsContent = new Map<string, Observable<string>>();
   selectedIndexTab = signal(0);
-  showStatusAnswers = signal<boolean>(false);
-
-  quizForm = new FormGroup(
-    {
-      answers: new FormArray<AnswerForm>([])
-    }
-  );
 
   ngOnInit() {
     this.loadSubjects();
-  }
-
-  get answersFormArray(): FormArray<AnswerForm> {
-    return this.quizForm.get('answers') as FormArray<AnswerForm>;
-  }
-
-  createAnswerForm(): AnswerForm {
-    return new FormGroup({
-      answer: new FormControl("", { nonNullable: true }),
-    });
   }
 
   loadSubjects() {
@@ -107,78 +92,11 @@ export class Home implements OnInit {
     });
   }
 
-  loadQuestionContent(contentFile: string): Observable<string> {
-    if (!this.questionsContent.has(contentFile)) {
-      const content = this.subjectService.getContent(contentFile ?? "").pipe(
-        map(response => response ?? ""),
-        catchError(error => {
-          console.error('Error fetching question content', error);
-          return "";
-        })
-      );
-
-      this.questionsContent.set(contentFile, content);
-    }
-
-    return this.questionsContent.get(contentFile)!;
-  }
-
   setSubjectSelected(subject: Subject) {
     this.subjectSelected.set(subject);
     this.loadSubjectContent();
-    this.quizForm.setControl(
-      'answers',
-      new FormArray<AnswerForm>(
-        subject.questions.map(() => this.createAnswerForm())
-      )
-    );
-    this.quizForm.enable();
-    this.showStatusAnswers.set(false);
     this.selectedIndexTab.set(0);
-
     this.scrollToTop();
-  }
-
-  computeScore() {
-    if (this.quizForm.invalid) {
-      this.quizForm.markAllAsTouched();
-      return;
-    }
-
-    if (this.subjectSelected()?.questions.length === 0) {
-      const dto = {
-        name: this.subjectSelected()?.name,
-        score: 100
-      }
-
-      this.subjectService.setSubject(dto).subscribe((response) => {
-        alert("Pontuação: " + dto.score);
-        this.loadSubjects();
-      });
-
-      return;
-    }
-
-    const questions = this.subjectSelected()?.questions ?? [];
-
-    const correctAnswers = this.quizForm?.value?.answers?.filter(
-      (item, index) => item.answer === questions[index].answer
-    ).length;
-
-    if (correctAnswers != undefined) {
-      const dto = {
-        name: this.subjectSelected()?.name,
-        score: correctAnswers / this.subjectSelected()?.questions.length! * 100
-      }
-
-      this.quizForm.disable();
-      this.showStatusAnswers.set(true);
-
-      this.subjectService.setSubject(dto).subscribe((response) => {
-        alert("Pontuação: " + dto.score);
-        this.loadSubjects();
-      });
-    }
   }
 
   getScoreClass(score: number): string {
@@ -193,27 +111,11 @@ export class Home implements OnInit {
     return 'score-bad';
   }
 
-  verifyQuizFormReset(event: MatTabChangeEvent): void {
-    if (event.index === 1) {
-      this.resetQuiz();
-    }
-  }
-
   scrollToTop(): void {
     document.getElementById('sidenav-content')?.scrollTo({
       top: 0,
       behavior: 'smooth'
     });
-  }
-
-  resetQuiz(): void {
-    this.quizForm.reset();
-    this.quizForm.enable();
-    this.showStatusAnswers.set(false);
-  }
-
-  isAnswerCorrect(index: number, correctAnswer: string): boolean {
-    return this.answersFormArray.at(index).controls.answer.value === correctAnswer;
   }
 
   loadAnnouncements(): void {
