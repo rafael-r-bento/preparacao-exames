@@ -39,12 +39,12 @@ export class Questions {
   private readonly subjectService = inject(SubjectService);
   subject = input<Subject | null>(null);
   active = input<boolean>(false);
-  firstActivation = signal<boolean>(true);
   quizEvaluated = output<void>();
   quizQuestions = signal<Subject['questions']>([]);
   questionsContent = new Map<string, Observable<string>>();
   showStatusAnswers = signal<boolean>(false);
-  private initializedSubject: string | null = null;
+  previousSubject = signal<string | null>(null);
+  wasActive = signal<boolean>(false);
 
   quizForm = new FormGroup({
     answers: new FormArray<AnswerForm>([])
@@ -52,24 +52,20 @@ export class Questions {
 
   constructor() {
     effect(() => {
-      const selectedSubject = this.subject();
+      const subject = this.subject();
+      const active = this.active();
 
-      if (selectedSubject &&
-          selectedSubject.name !== this.initializedSubject) {
-
-        this.initializeQuizForm(selectedSubject);
-        this.initializedSubject = selectedSubject.name;
+      if (!active || !subject) {
+        this.wasActive.set(active);
+        return;
       }
-    });
 
-    effect(() => {
-      if (this.active()) {
-        if (this.firstActivation()) {
-          this.firstActivation.set(false);
-          return;
-        }
-        this.clearAnswers();
+      if (!this.wasActive() || subject.name != this.previousSubject()) {
+        this.initializeQuizForm(subject);
+        this.previousSubject.set(subject.name);
       }
+
+      this.wasActive.set(active);
     });
   }
 
@@ -162,7 +158,6 @@ export class Questions {
     }
 
     this.initializeQuizForm(subject);
-
     this.scrollToTop();
   }
 
