@@ -39,6 +39,7 @@ export class Questions {
   private readonly subjectService = inject(SubjectService);
   subject = input<Subject | null>(null);
   active = input<boolean>(false);
+  firstActivation = signal<boolean>(true);
   quizEvaluated = output<void>();
   quizQuestions = signal<Subject['questions']>([]);
   questionsContent = new Map<string, Observable<string>>();
@@ -62,7 +63,11 @@ export class Questions {
     });
 
     effect(() => {
-      if (this.active() && this.initializedSubject) {
+      if (this.active()) {
+        if (this.firstActivation()) {
+          this.firstActivation.set(false);
+          return;
+        }
         this.clearAnswers();
       }
     });
