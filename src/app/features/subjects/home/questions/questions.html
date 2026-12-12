@@ -38,10 +38,6 @@
   </form>
 }
 
-@if (subject() && subject()?.questions?.length === 0) {
-  <!-- Mantém a possibilidade de finalizar disciplinas sem questões -->
-}
-
 @if (subject()) {
 
   @if (!showStatusAnswers()) {
