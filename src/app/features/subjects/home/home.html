@@ -14,43 +14,36 @@
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content id="sidenav-content" class="subjects-sidenav-content">
-<mat-tab-group
-  [selectedIndex]="selectedIndexTab()"
-  (selectedIndexChange)="selectedIndexTab.set($event)">
-
-  <mat-tab label="Conteúdo">
-    <main>
-      <app-content
-        [content]="subjectSelected()
-          ? subjectSelectedContent()
-          : announcements()">
-      </app-content>
-    </main>
-  </mat-tab>
-
-  <mat-tab label="Questões">
-    <main>
-      <app-questions
-        [subject]="subjectSelected()"
-        [active]="selectedIndexTab() === 1"
-        (quizEvaluated)="loadSubjects()">
-      </app-questions>
-    </main>
-  </mat-tab>
-
-  <mat-tab
-    label="Discursivas"
-    [disabled]="(subjectSelected()?.essays?.length ?? 0) === 0">
-
-    <main>
-      <app-essays-list
-        [essays]="subjectSelected()?.essays ?? []"
-        (essayEvaluated)="loadSubjects()">
-      </app-essays-list>
-    </main>
-
-  </mat-tab>
-
-</mat-tab-group>
+    <mat-tab-group
+      [selectedIndex]="selectedIndexTab()"
+      (selectedIndexChange)="selectedIndexTab.set($event)">
+      <mat-tab label="Conteúdo">
+        <main>
+          <app-content
+            [content]="subjectSelected()
+                       ? subjectSelectedContent()
+                       : announcements()">
+          </app-content>
+        </main>
+      </mat-tab>
+      <mat-tab label="Questões">
+        <main>
+          <app-questions
+            [subject]="subjectSelected()"
+            (quizEvaluated)="loadSubjects()">
+          </app-questions>
+        </main>
+      </mat-tab>
+      <mat-tab
+        label="Discursivas"
+        [disabled]="(subjectSelected()?.essays?.length ?? 0) === 0">
+        <main>
+          <app-essays-list
+            [essays]="subjectSelected()?.essays ?? []"
+            (essayEvaluated)="loadSubjects()">
+          </app-essays-list>
+        </main>
+      </mat-tab>
+    </mat-tab-group>
   </mat-sidenav-content>
 </mat-sidenav-container>

@@ -37,18 +37,12 @@ type AnswerForm = FormGroup<{
   templateUrl: './questions.html',
 })
 export class Questions {
-
   private readonly subjectService = inject(SubjectService);
-
   subject = input<Subject | null>(null);
-  active = input<boolean>(false);
-
   quizEvaluated = output<void>();
-
+  quizQuestions = signal<Subject['questions']>([]);
   questionsContent = new Map<string, Observable<string>>();
-
   showStatusAnswers = signal<boolean>(false);
-
   private initializedSubject: string | null = null;
 
   quizForm = new FormGroup({
@@ -66,12 +60,6 @@ export class Questions {
         this.initializedSubject = selectedSubject.name;
       }
     });
-
-    effect(() => {
-      if (this.active()) {
-        this.resetQuiz();
-      }
-    });
   }
 
   get answersFormArray(): FormArray<AnswerForm> {
@@ -85,10 +73,12 @@ export class Questions {
   }
 
   initializeQuizForm(subject: Subject): void {
+    this.quizQuestions.set([...subject.questions]);
+
     this.quizForm.setControl(
       'answers',
       new FormArray<AnswerForm>(
-        subject.questions.map(() => this.createAnswerForm())
+        this.quizQuestions().map(() => this.createAnswerForm())
       )
     );
 
@@ -114,8 +104,9 @@ export class Questions {
 
   computeScore(): void {
     const subject = this.subject();
+    const questions = this.quizQuestions();
 
-    if (!subject) {
+    if (!subject || questions.length === 0) {
       return;
     }
 
@@ -124,16 +115,11 @@ export class Questions {
       return;
     }
 
-    if (subject.questions.length === 0) {
-      this.saveScore(subject.name, 100);
-      return;
-    }
+    const answers = this.quizForm.getRawValue().answers;
 
-    const questions = subject.questions;
-
-    const correctAnswers = this.quizForm.value.answers?.filter(
+    const correctAnswers = answers.filter(
       (item, index) => item.answer === questions[index].answer
-    ).length ?? 0;
+    ).length;
 
     const score = correctAnswers / questions.length * 100;
 
@@ -158,13 +144,26 @@ export class Questions {
   }
 
   resetQuiz(): void {
-    this.quizForm.reset();
-    this.quizForm.enable();
-    this.showStatusAnswers.set(false);
+    const subject = this.subject();
+
+    if (!subject) {
+      return;
+    }
+
+    this.initializeQuizForm(subject);
+
+    this.scrollToTop();
   }
 
   isAnswerCorrect(index: number, correctAnswer: string): boolean {
     return this.answersFormArray.at(index).controls.answer.value
       === correctAnswer;
+  }
+
+  scrollToTop(): void {
+    document.getElementById('sidenav-content')?.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   }
 }
