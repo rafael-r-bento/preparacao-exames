@@ -17,7 +17,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-
 import { SubjectService } from '../../subject-service';
 import { Subject } from '../../subject';
 
@@ -39,6 +38,7 @@ type AnswerForm = FormGroup<{
 export class Questions {
   private readonly subjectService = inject(SubjectService);
   subject = input<Subject | null>(null);
+  active = input<boolean>(false);
   quizEvaluated = output<void>();
   quizQuestions = signal<Subject['questions']>([]);
   questionsContent = new Map<string, Observable<string>>();
@@ -58,6 +58,12 @@ export class Questions {
 
         this.initializeQuizForm(selectedSubject);
         this.initializedSubject = selectedSubject.name;
+      }
+    });
+
+    effect(() => {
+      if (this.active() && this.initializedSubject) {
+        this.clearAnswers();
       }
     });
   }
@@ -153,6 +159,12 @@ export class Questions {
     this.initializeQuizForm(subject);
 
     this.scrollToTop();
+  }
+
+  clearAnswers(): void {
+    this.quizForm.reset();
+    this.quizForm.enable();
+    this.showStatusAnswers.set(false);
   }
 
   isAnswerCorrect(index: number, correctAnswer: string): boolean {
