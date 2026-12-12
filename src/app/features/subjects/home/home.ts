@@ -61,7 +61,6 @@ export class Home implements OnInit {
 
   ngOnInit() {
     this.loadSubjects();
-    this.loadAnnouncements();
   }
 
   get answersFormArray(): FormArray<AnswerForm> {
@@ -78,6 +77,20 @@ export class Home implements OnInit {
     this.subjectService.getSubjects().subscribe({
       next: (response) => {
         this.subjects.set(response);
+
+        const selected = this.subjectSelected();
+
+        if (selected) {
+          const updatedSubject = response.find(
+            subject => subject.name === selected.name
+          );
+
+          if (updatedSubject) {
+            this.subjectSelected.set(updatedSubject);
+          }
+        } else {
+          this.loadAnnouncements();
+        }
       },
       error: (error) => {
         console.error('Error fetching subjects:', error);

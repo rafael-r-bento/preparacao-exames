@@ -1,4 +1,4 @@
-<table mat-table [dataSource]="dataSourceTable()" class="essays-table">
+<table mat-table [dataSource]="essays()" class="essays-table">
   <ng-container matColumnDef="title">
     <th mat-header-cell *matHeaderCellDef>Título</th>
     <td mat-cell *matCellDef="let row">{{row.title}}</td>

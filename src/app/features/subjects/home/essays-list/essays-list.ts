@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, linkedSignal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
@@ -25,9 +25,8 @@ import { EssayDialog } from '../essay-dialog/essay-dialog';
 export class EssaysList {
   private readonly subjectService = inject(SubjectService);
   essays = input<Essay[]>([]);
-  essaysState = linkedSignal(() => this.essays());
+  essayEvaluated = output<void>();
   displayedColumns: string[] = ['title', 'date', 'score', 'view', 'run'];
-  dataSourceTable = this.essaysState.asReadonly();
   loading = signal<string | null>(null);
   readonly dialog = inject(MatDialog);
 
@@ -55,18 +54,7 @@ export class EssaysList {
 
     this.subjectService.evaluateEssay(essay.folderName).subscribe({
       next: (response) => {
-        this.essaysState.update(essays =>
-          essays.map(item =>
-            item.folderName === essay.folderName
-              ? {
-                  ...item,
-                  score: response.score,
-                  date: response.date,
-                }
-              : item
-          )
-        );
-
+        this.essayEvaluated.emit();
         this.loading.set(null);
       },
       error: (error) => {
