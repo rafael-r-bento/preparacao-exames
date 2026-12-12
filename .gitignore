@@ -42,3 +42,13 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Generated files
+scripts/*
+!scripts/create-question-files.sh
+!scripts/generate-question-entries.sh
+public/*
+!public/announcements.txt
+!public/subjects/lp_2.txt
+!public/subjects/lp_3.txt
+data/*
