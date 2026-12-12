@@ -43,8 +43,8 @@ export class Questions {
   quizQuestions = signal<Subject['questions']>([]);
   questionsContent = new Map<string, Observable<string>>();
   showStatusAnswers = signal<boolean>(false);
-  previousSubject = signal<string | null>(null);
-  wasActive = signal<boolean>(false);
+  private previousSubject: string | null = null;
+  private wasActive = false;
 
   quizForm = new FormGroup({
     answers: new FormArray<AnswerForm>([])
@@ -56,16 +56,16 @@ export class Questions {
       const active = this.active();
 
       if (!active || !subject) {
-        this.wasActive.set(active);
+        this.wasActive = active;
         return;
       }
 
-      if (!this.wasActive() || subject.name != this.previousSubject()) {
+      if (!this.wasActive || subject.name !== this.previousSubject) {
         this.initializeQuizForm(subject);
-        this.previousSubject.set(subject.name);
+        this.previousSubject = subject.name;
       }
 
-      this.wasActive.set(active);
+      this.wasActive = active;
     });
   }
 
@@ -159,12 +159,6 @@ export class Questions {
 
     this.initializeQuizForm(subject);
     this.scrollToTop();
-  }
-
-  clearAnswers(): void {
-    this.quizForm.reset();
-    this.quizForm.enable();
-    this.showStatusAnswers.set(false);
   }
 
   isAnswerCorrect(index: number, correctAnswer: string): boolean {
