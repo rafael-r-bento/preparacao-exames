@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Essay, Subject } from './subject';
+import { Essay, Question, Subject } from './subject';
 
 @Service()
 export class SubjectService {
@@ -11,15 +11,28 @@ export class SubjectService {
     return this.http.get<Subject[]>('/api/subjects');
   }
 
-  setSubject(request: Partial<Subject>) {
+  patchSubject(request: Partial<Subject>) {
     return this.http.patch<{message: string}>('/api/subjects', request);
   }
 
-  getContent(contentFile: string): Observable<string | null> {
-    return this.http.get(`/${contentFile}.txt`, { responseType: 'text' });
+  getSubjectContent(name: string): Observable<string> {
+    return this.http.get(
+      `/api/subjects/${encodeURIComponent(name)}/content`,
+      { responseType: 'text' }
+    );
   }
 
-  viewEssay(folderName: string): Observable<Essay> {
+  getAnnouncements(): Observable<string> {
+    return this.http.get('/announcements.txt', { responseType: 'text' });
+  }
+
+  getQuestions(subjectName: string): Observable<Question[]> {
+    return this.http.get<Question[]>(
+      `/api/questions/${encodeURIComponent(subjectName)}`
+    );
+  }
+
+  getEssay(folderName: string): Observable<Essay> {
     return this.http.get<Essay>(
       `/api/essays/${encodeURIComponent(folderName)}`
     );

@@ -39,7 +39,7 @@ formato:
   {
     "name": "Nome do Assunto",
     "score": 0,
-    "contentFile": "subjects/NOME_ASSUNTO",
+    "contentFile": "NOME_ASSUNTO",
     "questions": [
       {
         "exam": "ABC 2000",
@@ -68,8 +68,8 @@ formato:
 ```
 
 Os arquivos de texto referentes aos conteúdos dos assuntos ficam localizados na pasta
-`public/`. Por exemplo, de acordo com a configuração apresentada, o arquivo `NOME_ASSUNTO.txt`
-deverá estar presente no caminho `public/subjects/`, correspondendo ao valor definido em
+`data/subjects/`. Por exemplo, de acordo com a configuração apresentada, o arquivo `NOME_ASSUNTO.txt`
+deverá estar presente no caminho `data/subjects/`, correspondendo ao valor definido em
 `contentFile` para o respectivo assunto.
 
 Os arquivos de texto referentes às questões ficam localizados na pasta `data/questions/`. Por

@@ -83,18 +83,22 @@ export class Home implements OnInit {
     });
   }
 
-  loadSubjectContent(): void {
-    this.subjectService.getContent(this.subjectSelected()?.contentFile ?? "").subscribe({
-      next: (response) => {
-        this.subjectSelectedContent.set(response);
+  loadSubjectContent(subject: Subject): void {
+    this.subjectSelectedContent.set(null);
+
+    this.subjectService.getSubjectContent(subject.name).subscribe({
+      next: content => {
+        this.subjectSelectedContent.set(content);
       },
-      error: (error) => { console.error('Error fetching subject content', error); }
+      error: error => {
+        console.error('Error fetching subject content', error);
+      }
     });
   }
 
   setSubjectSelected(subject: Subject) {
     this.subjectSelected.set(subject);
-    this.loadSubjectContent();
+    this.loadSubjectContent(subject);
     this.selectedIndexTab.set(0);
     this.scrollToTop();
   }
@@ -119,12 +123,11 @@ export class Home implements OnInit {
   }
 
   loadAnnouncements(): void {
-    const contentFile = "announcements";
-    const content = this.subjectService.getContent(contentFile ?? "").subscribe({
+    const content = this.subjectService.getAnnouncements().subscribe({
       next: (response) => {
         this.announcements.set(response);
       },
-      error: (error) => { console.error('Error fetching subject content', error); }
+      error: (error) => { console.error('Error fetching announcements', error); }
     });
   }
 }

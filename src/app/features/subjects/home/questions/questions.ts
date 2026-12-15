@@ -17,7 +17,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { SubjectService } from '../../subject-service';
-import { Subject } from '../../subject';
+import { Question, Subject } from '../../subject';
 
 type AnswerForm = FormGroup<{
   answer: FormControl<string>;
@@ -38,7 +38,7 @@ export class Questions {
   subject = input<Subject | null>(null);
   active = input<boolean>(false);
   quizEvaluated = output<void>();
-  quizQuestions = signal<Subject['questions']>([]);
+  quizQuestions = signal<Question[]>([]);
   showStatusAnswers = signal<boolean>(false);
   private previousSubject: string | null = null;
   private wasActive = false;
@@ -58,8 +58,8 @@ export class Questions {
       }
 
       if (!this.wasActive || subject.name !== this.previousSubject) {
-        this.initializeQuizForm(subject);
         this.previousSubject = subject.name;
+        this.loadQuestions(subject);
       }
 
       this.wasActive = active;
@@ -76,18 +76,29 @@ export class Questions {
     });
   }
 
-  initializeQuizForm(subject: Subject): void {
-    this.quizQuestions.set([...subject.questions]);
+  initializeQuizForm(questions: Question[]): void {
+    this.quizQuestions.set(questions);
 
     this.quizForm.setControl(
       'answers',
       new FormArray<AnswerForm>(
-        this.quizQuestions().map(() => this.createAnswerForm())
+        questions.map(() => this.createAnswerForm())
       )
     );
 
     this.quizForm.enable();
     this.showStatusAnswers.set(false);
+  }
+
+  loadQuestions(subject: Subject): void {
+    this.subjectService.getQuestions(subject.name).subscribe({
+      next: questions => {
+        this.initializeQuizForm(questions);
+      },
+      error: error => {
+        console.error('Error loading questions', error);
+      }
+    });
   }
 
   computeScore(): void {
@@ -120,7 +131,7 @@ export class Questions {
   private saveScore(name: string, score: number): void {
     const dto = { name, score };
 
-    this.subjectService.setSubject(dto).subscribe({
+    this.subjectService.patchSubject(dto).subscribe({
       next: () => {
         alert('Pontuação: ' + dto.score);
         this.quizEvaluated.emit();
@@ -132,13 +143,7 @@ export class Questions {
   }
 
   resetQuiz(): void {
-    const subject = this.subject();
-
-    if (!subject) {
-      return;
-    }
-
-    this.initializeQuizForm(subject);
+    this.initializeQuizForm(this.quizQuestions());
     this.scrollToTop();
   }
 

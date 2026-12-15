@@ -39,53 +39,138 @@ const ollama = new Ollama({
 const PORT = 3000;
 const MODEL = 'qwen3.5:9b';
 
+const SUBJECTS_PATH = path.resolve('data/subjects');
 const QUESTIONS_PATH = path.resolve('data/questions');
 const ESSAYS_PATH = path.resolve('data/essays');
 const RESULTS_PATH = path.resolve('data/essays');
 
-app.get('/api/subjects', async (req, res) => {
+app.get('/api/subjects', (req, res) => {
   try {
-    const subjects = JSON.parse(fs.readFileSync(subjectsFileName, "utf-8"));
-    const result = await Promise.all(
-      subjects.map(async (subject: Subject) => {
-        const questions = [...subject.questions];
+    const subjects: Subject[] = JSON.parse(
+      fs.readFileSync(subjectsFileName, "utf-8")
+    );
 
-        for (let i = questions.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [questions[i], questions[j]] = [questions[j], questions[i]];
-        }
+    return res.send(subjects);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return res.status(500).send({ message: error.message });
+    }
 
-        const selectedQuestions = questions.slice(0, 100);
+    return res.status(500).send({ message: "Internal server error" });
+  }
+});
 
-        const questionsWithContent = await Promise.all(
-          selectedQuestions.map(async (question: Question) => {
-            const contentPath = path.join(
-              QUESTIONS_PATH,
-              `${question.contentFile}.txt`
-            );
+app.get('/api/subjects/:name/content', async (req, res) => {
+  try {
+    const { name } = req.params;
 
-            const content = await fs.promises.readFile(contentPath, "utf-8");
+    const subjects: Subject[] = JSON.parse(
+      await fs.promises.readFile(subjectsFileName, 'utf-8')
+    );
 
-            return {
-              ...question,
-              content
-            };
-          })
+    const subject = subjects.find(
+      subject => subject.name === name
+    );
+
+    if (!subject) {
+      res.status(404).json({
+        error: 'Subject not found',
+      });
+      return;
+    }
+
+    const basePath = path.resolve(SUBJECTS_PATH);
+
+    const contentPath = path.resolve(
+      basePath,
+      `${subject.contentFile}.txt`
+    );
+
+    if (!contentPath.startsWith(basePath + path.sep)) {
+      res.status(400).json({
+        error: 'Invalid content path',
+      });
+      return;
+    }
+
+    const content = await fs.promises.readFile(
+      contentPath,
+      'utf-8'
+    );
+
+    res.type('text/plain').send(content);
+
+  } catch (error) {
+    console.error('Subject content error:', error);
+
+    const code = (error as NodeJS.ErrnoException).code;
+
+    res.status(code === 'ENOENT' ? 404 : 500).json({
+      error: code === 'ENOENT'
+        ? 'Subject content file not found'
+        : 'Failed to load subject content',
+    });
+  }
+});
+
+app.get('/api/questions/:subjectName', async (req, res) => {
+  try {
+    const { subjectName } = req.params;
+
+    const subjects: Subject[] = JSON.parse(
+      fs.readFileSync(subjectsFileName, "utf-8")
+    );
+
+    const subject = subjects.find(
+      (subject) => subject.name === subjectName
+    );
+
+    if (!subject) {
+      return res.status(404).send({
+        message: "Subject not found"
+      });
+    }
+
+    const questions = [...subject.questions];
+
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+
+    const selectedQuestions = questions.slice(0, 100);
+
+    const result: Question[] = await Promise.all(
+      selectedQuestions.map(async (question) => {
+        const contentPath = path.join(
+          QUESTIONS_PATH,
+          `${question.contentFile}.txt`
+        );
+
+        const content = await fs.promises.readFile(
+          contentPath,
+          "utf-8"
         );
 
         return {
-          ...subject,
-          questions: questionsWithContent
+          ...question,
+          content
         };
       })
     );
 
-    res.send(result);
-  } catch(error: unknown) {
+    return res.send(result);
+
+  } catch (error: unknown) {
     if (error instanceof Error) {
-      res.status(500);
-      res.send({ message: error.message});
+      return res.status(500).send({
+        message: error.message
+      });
     }
+
+    return res.status(500).send({
+      message: "Internal server error"
+    });
   }
 });
 

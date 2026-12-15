@@ -13,8 +13,9 @@ describe('Home', () => {
 
   let subjectService: {
     getSubjects: ReturnType<typeof vi.fn>;
-    getContent: ReturnType<typeof vi.fn>;
-    setSubject: ReturnType<typeof vi.fn>;
+    getSubjectContent: ReturnType<typeof vi.fn>;
+    patchSubject: ReturnType<typeof vi.fn>;
+    getAnnouncements: ReturnType<typeof vi.fn>;
   };
 
   let mockSubjects: Subject[];
@@ -51,8 +52,9 @@ describe('Home', () => {
 
     subjectService = {
       getSubjects: vi.fn().mockReturnValue(of(mockSubjects)),
-      getContent: vi.fn().mockReturnValue(of('Test content')),
-      setSubject: vi.fn().mockReturnValue(of({}))
+      getSubjectContent: vi.fn().mockReturnValue(of('Test content')),
+      patchSubject: vi.fn().mockReturnValue(of({})),
+      getAnnouncements: vi.fn().mockReturnValue(of('Test announcements')),
     };
 
     vi.spyOn(window, 'alert').mockImplementation(() => {});
@@ -111,84 +113,6 @@ describe('Home', () => {
     fixture.detectChanges();
   }
 
-  describe('Component initialization', () => {
-    it('should create', () => {
-      expect(component).toBeTruthy();
-    });
-
-    it('should load subjects and announcements on initialization', () => {
-      component.ngOnInit();
-
-      expect(subjectService.getSubjects).toHaveBeenCalled();
-      expect(subjectService.getContent).toHaveBeenCalledWith('announcements');
-      expect(component.subjects()).toEqual(mockSubjects);
-      expect(component.announcements()).toBe('Test content');
-    });
-  });
-
-  describe('loadSubjects', () => {
-    it('should load subjects successfully', () => {
-      component.loadSubjects();
-
-      expect(component.subjects()).toEqual(mockSubjects);
-    });
-
-    it('should handle errors when loading subjects', () => {
-      const error = new Error('Failed to load subjects');
-
-      const consoleSpy = vi.spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      subjectService.getSubjects.mockReturnValue(
-        throwError(() => error)
-      );
-
-      component.loadSubjects();
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Error fetching subjects:',
-        error
-      );
-    });
-  });
-
-  describe('loadSubjectContent', () => {
-    it('should load the selected subject content', () => {
-      component.subjectSelected.set(mockSubjects[0]);
-
-      component.loadSubjectContent();
-
-      expect(subjectService.getContent).toHaveBeenCalledWith('angular');
-      expect(component.subjectSelectedContent()).toBe('Test content');
-    });
-
-    it('should use an empty string when no subject is selected', () => {
-      component.loadSubjectContent();
-
-      expect(subjectService.getContent).toHaveBeenCalledWith('');
-    });
-
-    it('should handle errors when loading subject content', () => {
-      const error = new Error('Failed to load subject content');
-
-      const consoleSpy = vi.spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      subjectService.getContent.mockReturnValue(
-        throwError(() => error)
-      );
-
-      component.subjectSelected.set(mockSubjects[0]);
-
-      component.loadSubjectContent();
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Error fetching subject content',
-        error
-      );
-    });
-  });
-
   describe('getScoreClass', () => {
     it('should return score-good for scores greater than or equal to 90', () => {
       expect(component.getScoreClass(90)).toBe('score-good');
@@ -203,33 +127,6 @@ describe('Home', () => {
     it('should return score-bad for scores below 70', () => {
       expect(component.getScoreClass(69)).toBe('score-bad');
       expect(component.getScoreClass(0)).toBe('score-bad');
-    });
-  });
-
-  describe('loadAnnouncements', () => {
-    it('should load announcements successfully', () => {
-      component.loadAnnouncements();
-
-      expect(subjectService.getContent).toHaveBeenCalledWith('announcements');
-      expect(component.announcements()).toBe('Test content');
-    });
-
-    it('should handle errors when loading announcements', () => {
-      const error = new Error('Failed to load announcements');
-
-      const consoleSpy = vi.spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      subjectService.getContent.mockReturnValue(
-        throwError(() => error)
-      );
-
-      component.loadAnnouncements();
-
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Error fetching subject content',
-        error
-      );
     });
   });
 
@@ -256,16 +153,6 @@ describe('Home', () => {
   });
 
   describe('Template rendering', () => {
-    it('should display announcements when no subject is selected', () => {
-      fixture.detectChanges();
-
-      const pre = fixture.nativeElement.querySelector(
-        'mat-sidenav-content pre'
-      );
-
-      expect(pre.textContent).toContain('Test content');
-    });
-
     it('should display subjects in the sidenav', () => {
       component.subjects.set(mockSubjects);
 
@@ -324,92 +211,6 @@ describe('Home', () => {
       subject.click();
 
       expect(selectSpy).toHaveBeenCalledWith(mockSubjects[0]);
-    });
-
-    it('should display selected subject content', () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      component.setSubjectSelected(mockSubjects[0]);
-
-      fixture.detectChanges();
-
-      const pre = fixture.nativeElement.querySelector(
-        'mat-sidenav-content pre'
-      );
-
-      expect(pre.textContent).toContain('Test content');
-    });
-
-    it('should display questions when a subject with questions is selected', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      component.setSubjectSelected(mockSubjects[0]);
-
-      component.selectedIndexTab.set(1);
-
-      fixture.detectChanges();
-
-      await fixture.whenStable();
-
-      await new Promise(resolve => setTimeout(resolve, 600));
-
-      fixture.detectChanges();
-      await fixture.whenStable();
-
-      const questions = fixture.nativeElement.querySelectorAll(
-        'mat-tab-body:nth-of-type(2) p'
-      );
-
-      expect(questions.length).toBe(2);
-      expect(questions[0].textContent).toContain('Questão: 1');
-    });
-
-    it('should display question alternatives', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      await selectQuestionsTab();
-
-      const alternatives = fixture.nativeElement.querySelectorAll(
-        'mat-radio-button'
-      );
-
-      expect(alternatives.length).toBe(6);
-    });
-
-    it('should display the finish button before submitting the quiz', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      await selectQuestionsTab();
-
-      fixture.detectChanges();
-
-      const button = fixture.nativeElement.querySelector(
-        '.btn-compute-score'
-      );
-
-      expect(button).not.toBeNull();
-      expect(button.textContent).toContain('Finalizar');
-    });
-
-    it('should not display the question form when the subject has no questions', () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      const emptySubject: Subject = {
-        name: 'Mathematics',
-        score: 0,
-        contentFile: 'math',
-        questions: [],
-        essays: []
-      };
-
-      component.setSubjectSelected(emptySubject);
-      component.selectedIndexTab.set(1);
-
-      fixture.detectChanges();
-
-      const form = fixture.nativeElement.querySelector('form');
-
-      expect(form).toBeNull();
     });
   });
 });

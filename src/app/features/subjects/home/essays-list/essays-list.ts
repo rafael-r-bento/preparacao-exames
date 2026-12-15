@@ -31,7 +31,7 @@ export class EssaysList {
   readonly dialog = inject(MatDialog);
 
   viewEssay(essay: Essay): void {
-    this.subjectService.viewEssay(essay.folderName).subscribe({
+    this.subjectService.getEssay(essay.folderName).subscribe({
       next: (result) => {
         this.openEssayDialog(result);
       },

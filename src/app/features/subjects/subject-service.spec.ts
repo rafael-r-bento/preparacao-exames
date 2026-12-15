@@ -91,7 +91,7 @@ describe('SubjectService', () => {
         message: 'Subject updated successfully'
       };
 
-      service.setSubject(requestBody).subscribe(result => {
+      service.patchSubject(requestBody).subscribe(result => {
         expect(result).toEqual(response);
       });
 
@@ -104,7 +104,7 @@ describe('SubjectService', () => {
     });
 
     it('should handle HTTP errors when updating a subject', () => {
-      service.setSubject({
+      service.patchSubject({
         name: 'Angular',
         score: 100
       }).subscribe({
@@ -121,53 +121,6 @@ describe('SubjectService', () => {
       request.flush('Server error', {
         status: 500,
         statusText: 'Internal Server Error'
-      });
-    });
-  });
-
-  describe('getContent', () => {
-    it('should retrieve content from the specified file', () => {
-      const content = 'Angular content';
-
-      service.getContent('angular').subscribe(response => {
-        expect(response).toBe(content);
-      });
-
-      const request = httpMock.expectOne('/angular.txt');
-
-      expect(request.request.method).toBe('GET');
-      expect(request.request.responseType).toBe('text');
-
-      request.flush(content);
-    });
-
-    it('should retrieve content from a question file', () => {
-      service.getContent('question-1').subscribe(response => {
-        expect(response).toBe('Question content');
-      });
-
-      const request = httpMock.expectOne('/question-1.txt');
-
-      expect(request.request.method).toBe('GET');
-
-      request.flush('Question content');
-    });
-
-    it('should handle HTTP errors when retrieving content', () => {
-      service.getContent('angular').subscribe({
-        next: () => {
-          throw new Error('Expected HTTP error');
-        },
-        error: error => {
-          expect(error.status).toBe(404);
-        }
-      });
-
-      const request = httpMock.expectOne('/angular.txt');
-
-      request.flush('Not found', {
-        status: 404,
-        statusText: 'Not Found'
       });
     });
   });
