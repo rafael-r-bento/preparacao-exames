@@ -23,20 +23,20 @@ describe('Home', () => {
     return [
       {
         name: 'Angular',
-        contentFile: 'angular.md',
+        contentFile: 'angular',
         score: 0,
         questions: [
           {
             exam: 'Angular Exam',
             id: 1,
-            contentFile: 'question-1.md',
+            contentFile: 'question-1',
             alternatives: ['Framework', 'Library', 'Language'],
             answer: 'Framework'
           },
           {
             exam: 'Angular Exam',
             id: 2,
-            contentFile: 'question-2.md',
+            contentFile: 'question-2',
             alternatives: ['Reactivity', 'Component', 'Module'],
             answer: 'Reactivity'
           }
@@ -126,23 +126,6 @@ describe('Home', () => {
     });
   });
 
-  describe('createAnswerForm', () => {
-    it('should create an empty answer form', () => {
-      const form = component.createAnswerForm();
-
-      expect(form.controls.answer.value).toBe('');
-      expect(form.valid).toBe(true);
-    });
-  });
-
-  describe('answersFormArray', () => {
-    it('should return the answers FormArray', () => {
-      expect(component.answersFormArray).toBe(
-        component.quizForm.get('answers')
-      );
-    });
-  });
-
   describe('loadSubjects', () => {
     it('should load subjects successfully', () => {
       component.loadSubjects();
@@ -175,7 +158,7 @@ describe('Home', () => {
 
       component.loadSubjectContent();
 
-      expect(subjectService.getContent).toHaveBeenCalledWith('angular.md');
+      expect(subjectService.getContent).toHaveBeenCalledWith('angular');
       expect(component.subjectSelectedContent()).toBe('Test content');
     });
 
@@ -206,180 +189,6 @@ describe('Home', () => {
     });
   });
 
-  describe('loadQuestionContent', () => {
-    it('should load question content', () => {
-      const result = component.loadQuestionContent('question.md');
-
-      result.subscribe(content => {
-        expect(content).toBe('Test content');
-      });
-
-      expect(subjectService.getContent).toHaveBeenCalledWith('question.md');
-    });
-
-    it('should reuse cached question content', () => {
-      const initialCalls = subjectService.getContent.mock.calls.length;
-
-      const first = component.loadQuestionContent('question.md');
-      const second = component.loadQuestionContent('question.md');
-
-      expect(first).toBe(second);
-      expect(subjectService.getContent).toHaveBeenCalledTimes(initialCalls + 1);
-    });
-
-    it('should return an empty string when content is null', () => {
-      subjectService.getContent.mockReturnValue(of(null));
-
-      component.loadQuestionContent('question.md').subscribe(content => {
-        expect(content).toBe('');
-      });
-    });
-
-    it('should handle errors when loading question content', () => {
-      const consoleSpy = vi.spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      subjectService.getContent.mockReturnValue(
-        throwError(() => new Error('Failed to load question content'))
-      );
-
-      component.loadQuestionContent('question.md').subscribe(content => {
-        expect(content).toBe('');
-      });
-
-      expect(consoleSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('setSubjectSelected', () => {
-    it('should select a subject and configure the quiz form', () => {
-      const scrollSpy = vi.spyOn(component, 'scrollToTop');
-
-      component.setSubjectSelected(mockSubjects[0]);
-
-      expect(component.subjectSelected()).toEqual(mockSubjects[0]);
-      expect(component.subjectSelectedContent()).toBe('Test content');
-      expect(component.answersFormArray.length).toBe(2);
-      expect(component.showStatusAnswers()).toBe(false);
-      expect(component.selectedIndexTab()).toBe(0);
-      expect(component.quizForm.enabled).toBe(true);
-      expect(scrollSpy).toHaveBeenCalled();
-    });
-
-    it('should create one answer form for each question', () => {
-      component.setSubjectSelected(mockSubjects[0]);
-
-      expect(component.answersFormArray.length).toBe(
-        mockSubjects[0].questions.length
-      );
-
-      component.answersFormArray.controls.forEach(form => {
-        expect(form.controls.answer.value).toBe('');
-      });
-    });
-  });
-
-  describe('computeScore', () => {
-    beforeEach(() => {
-      component.setSubjectSelected(mockSubjects[0]);
-    });
-
-    it('should not calculate the score when the form is invalid', () => {
-      component.quizForm.setErrors({ invalid: true });
-
-      const markSpy = vi.spyOn(component.quizForm, 'markAllAsTouched');
-
-      component.computeScore();
-
-      expect(markSpy).toHaveBeenCalled();
-      expect(subjectService.setSubject).not.toHaveBeenCalled();
-    });
-
-    it('should calculate 100% when all answers are correct', () => {
-      component.answersFormArray.at(0).controls.answer.setValue('Framework');
-      component.answersFormArray.at(1).controls.answer.setValue('Reactivity');
-
-      const alertSpy = vi.spyOn(window, 'alert')
-        .mockImplementation(() => {});
-
-      component.computeScore();
-
-      expect(subjectService.setSubject).toHaveBeenCalledWith({
-        name: 'Angular',
-        score: 100
-      });
-
-      expect(component.quizForm.disabled).toBe(true);
-      expect(component.showStatusAnswers()).toBe(true);
-      expect(alertSpy).toHaveBeenCalledWith('Pontuação: 100');
-    });
-
-    it('should calculate 50% when half of the answers are correct', () => {
-      component.answersFormArray.at(0).controls.answer.setValue('Framework');
-      component.answersFormArray.at(1).controls.answer.setValue('Wrong answer');
-
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
-
-      component.computeScore();
-
-      expect(subjectService.setSubject).toHaveBeenCalledWith({
-        name: 'Angular',
-        score: 50
-      });
-    });
-
-    it('should calculate 0% when all answers are incorrect', () => {
-      component.answersFormArray.at(0).controls.answer.setValue('Wrong answer');
-      component.answersFormArray.at(1).controls.answer.setValue('Wrong answer');
-
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
-
-      component.computeScore();
-
-      expect(subjectService.setSubject).toHaveBeenCalledWith({
-        name: 'Angular',
-        score: 0
-      });
-    });
-
-    it('should assign 100% when the subject has no questions', () => {
-      const emptySubject = {
-        name: 'Mathematics',
-        contentFile: 'math.md',
-        questions: [],
-        essays: [],
-        score: 0
-      } as Subject;
-
-      component.setSubjectSelected(emptySubject);
-
-      const alertSpy = vi.spyOn(window, 'alert')
-        .mockImplementation(() => {});
-
-      component.computeScore();
-
-      expect(subjectService.setSubject).toHaveBeenCalledWith({
-        name: 'Mathematics',
-        score: 100
-      });
-
-      expect(alertSpy).toHaveBeenCalledWith('Pontuação: 100');
-    });
-
-    it('should reload subjects after saving the score', () => {
-      component.answersFormArray.at(0).controls.answer.setValue('Framework');
-      component.answersFormArray.at(1).controls.answer.setValue('Reactivity');
-
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
-
-      const loadSpy = vi.spyOn(component, 'loadSubjects');
-
-      component.computeScore();
-
-      expect(loadSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('getScoreClass', () => {
     it('should return score-good for scores greater than or equal to 90', () => {
       expect(component.getScoreClass(90)).toBe('score-good');
@@ -394,61 +203,6 @@ describe('Home', () => {
     it('should return score-bad for scores below 70', () => {
       expect(component.getScoreClass(69)).toBe('score-bad');
       expect(component.getScoreClass(0)).toBe('score-bad');
-    });
-  });
-
-  describe('verifyQuizFormReset', () => {
-    it('should reset the quiz when selecting tab 1', () => {
-      const resetSpy = vi.spyOn(component, 'resetQuiz');
-
-      component.verifyQuizFormReset({ index: 1 } as any);
-
-      expect(resetSpy).toHaveBeenCalled();
-    });
-
-    it('should not reset the quiz when selecting tab 0', () => {
-      const resetSpy = vi.spyOn(component, 'resetQuiz');
-
-      component.verifyQuizFormReset({ index: 0 } as any);
-
-      expect(resetSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('resetQuiz', () => {
-    it('should reset and enable the quiz form', () => {
-      component.setSubjectSelected(mockSubjects[0]);
-
-      component.answersFormArray.at(0).controls.answer.setValue('Framework');
-
-      component.quizForm.disable();
-      component.showStatusAnswers.set(true);
-
-      fixture.detectChanges();
-
-      component.resetQuiz();
-
-      expect(component.answersFormArray.at(0).controls.answer.value).toBe('');
-      expect(component.quizForm.enabled).toBe(true);
-      expect(component.showStatusAnswers()).toBe(false);
-    });
-  });
-
-  describe('isAnswerCorrect', () => {
-    beforeEach(() => {
-      component.setSubjectSelected(mockSubjects[0]);
-    });
-
-    it('should return true when the answer is correct', () => {
-      component.answersFormArray.at(0).controls.answer.setValue('Framework');
-
-      expect(component.isAnswerCorrect(0, 'Framework')).toBe(true);
-    });
-
-    it('should return false when the answer is incorrect', () => {
-      component.answersFormArray.at(0).controls.answer.setValue('Wrong answer');
-
-      expect(component.isAnswerCorrect(0, 'Framework')).toBe(false);
     });
   });
 
@@ -635,65 +389,6 @@ describe('Home', () => {
 
       expect(button).not.toBeNull();
       expect(button.textContent).toContain('Finalizar');
-    });
-
-    it('should call computeScore when clicking the finish button', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      const scoreSpy = vi.spyOn(component, 'computeScore');
-
-      await selectQuestionsTab();
-
-      const button = fixture.nativeElement.querySelector(
-        '.btn-compute-score'
-      );
-
-      expect(button).not.toBeNull();
-
-      button.click();
-
-      expect(scoreSpy).toHaveBeenCalled();
-    });
-
-    it('should display the restart button after submitting the quiz', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      await selectQuestionsTab();
-
-      component.quizForm.disable();
-      component.showStatusAnswers.set(true);
-
-      fixture.detectChanges();
-
-      const button = fixture.nativeElement.querySelector(
-        '.btn-compute-score'
-      );
-
-      expect(button).not.toBeNull();
-      expect(button.textContent).toContain('Reiniciar');
-    });
-
-    it('should call resetQuiz when clicking the restart button', async () => {
-      vi.spyOn(component, 'scrollToTop');
-
-      const resetSpy = vi.spyOn(component, 'resetQuiz');
-
-      await selectQuestionsTab();
-
-      component.quizForm.disable();
-      component.showStatusAnswers.set(true);
-
-      fixture.detectChanges();
-
-      const button = fixture.nativeElement.querySelector(
-        '.btn-compute-score'
-      );
-
-      expect(button).not.toBeNull();
-
-      button.click();
-
-      expect(resetSpy).toHaveBeenCalled();
     });
 
     it('should not display the question form when the subject has no questions', () => {

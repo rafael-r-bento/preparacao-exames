@@ -89,8 +89,8 @@ Observação: são selecionadas aleatoriamente até 100 questões por assunto pa
 questões exibido na aba de questões.
 
 Os arquivos de texto referentes às questões discursivas ficam armazenados em pastas específicas
-dentro de `public/essays/`. Por exemplo, de acordo com a configuração apresentada, deverá existir
-a pasta `public/essays/simulado_abc_001/` contendo os arquivos:
+dentro de `data/essays/`. Por exemplo, de acordo com a configuração apresentada, deverá existir
+a pasta `data/essays/simulado_abc_001/` contendo os arquivos:
 - `entrada.txt`: enunciado da questão discursiva.
 - `resposta.txt`: resposta elaborada pelo candidato.
 
@@ -104,9 +104,9 @@ A nota será representada por um esquema de cores:
 - Verde: notas iguais ou superiores a 9.
 
 Observação: os arquivos de correção (`correcao.txt`) serão gerados em suas respectivas pastas
-dentro de `data/resultado/`. Por exemplo, ao finalizar a avaliação da questão discursiva
+dentro de `data/essays/`. Por exemplo, ao finalizar a avaliação da questão discursiva
 `simulado_abc_001`, o arquivo contendo o *feedback* gerado pelo modelo estará disponível em
-`data/resultado/simulado_abc_001/correcao.txt`.
+`data/essays/simulado_abc_001/correcao.txt`.
 
 O botão de visualizar, disponível em cada linha de questão discursiva, abre um modal com o
 enunciado, a resposta do candidato e a correção gerada pelo modelo.

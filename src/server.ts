@@ -39,8 +39,8 @@ const ollama = new Ollama({
 const PORT = 3000;
 const MODEL = 'qwen3.5:9b';
 
-const ESSAYS_PATH = path.resolve('public/essays');
-const RESULTS_PATH = path.resolve('data/resultado');
+const ESSAYS_PATH = path.resolve('data/essays');
+const RESULTS_PATH = path.resolve('data/essays');
 
 app.get('/api/subjects', (req, res) => {
   try {
