@@ -6,7 +6,7 @@
             track question.exam + question.id) {
         <div [formGroupName]="i">
           <p>Questão: {{ question.id }} ({{ question.exam }})</p>
-          <pre>{{ loadQuestionContent(question.contentFile) | async }}</pre>
+          <pre>{{ question.content }}</pre>
           <mat-radio-group formControlName="answer"
                            aria-label="Select an option">
             @for (alternative of question.alternatives; track $index) {

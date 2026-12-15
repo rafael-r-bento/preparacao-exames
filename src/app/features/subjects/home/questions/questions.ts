@@ -6,7 +6,6 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
 import {
   FormArray,
   FormControl,
@@ -26,7 +25,6 @@ type AnswerForm = FormGroup<{
 
 @Component({
   imports: [
-    AsyncPipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatRadioModule
@@ -41,7 +39,6 @@ export class Questions {
   active = input<boolean>(false);
   quizEvaluated = output<void>();
   quizQuestions = signal<Subject['questions']>([]);
-  questionsContent = new Map<string, Observable<string>>();
   showStatusAnswers = signal<boolean>(false);
   private previousSubject: string | null = null;
   private wasActive = false;
@@ -91,22 +88,6 @@ export class Questions {
 
     this.quizForm.enable();
     this.showStatusAnswers.set(false);
-  }
-
-  loadQuestionContent(contentFile: string): Observable<string> {
-    if (!this.questionsContent.has(contentFile)) {
-      const content = this.subjectService.getContent(contentFile).pipe(
-        map(response => response ?? ''),
-        catchError(error => {
-          console.error('Error fetching question content', error);
-          return of('');
-        })
-      );
-
-      this.questionsContent.set(contentFile, content);
-    }
-
-    return this.questionsContent.get(contentFile)!;
   }
 
   computeScore(): void {

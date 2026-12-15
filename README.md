@@ -44,7 +44,7 @@ formato:
       {
         "exam": "ABC 2000",
         "id": "1",
-        "contentFile": "questions/ABC_2000/001",
+        "contentFile": "ABC_2000/001",
         "alternatives": [
           "C",
           "E"
@@ -72,9 +72,9 @@ Os arquivos de texto referentes aos conteúdos dos assuntos ficam localizados na
 deverá estar presente no caminho `public/subjects/`, correspondendo ao valor definido em
 `contentFile` para o respectivo assunto.
 
-Os arquivos de texto referentes às questões também ficam localizados na pasta `public/`. Por
+Os arquivos de texto referentes às questões ficam localizados na pasta `data/questions/`. Por
 exemplo, de acordo com a configuração apresentada, o arquivo `001.txt` deverá estar presente no
-caminho `public/questions/ABC_2000/`, correspondendo ao valor definido em `contentFile` para a
+caminho `data/questions/ABC_2000/`, correspondendo ao valor definido em `contentFile` para a
 respectiva questão.
 
 Ao finalizar a resolução de questões na aba de questões, a nota obtida será atualizada no *chip*

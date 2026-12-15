@@ -8,7 +8,7 @@ import express from 'express';
 import { join } from 'node:path';
 import { Ollama } from 'ollama'
 import { Agent } from 'undici';
-import { Essay, Subject } from './app/features/subjects/subject';
+import { Essay, Question, Subject } from './app/features/subjects/subject';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -39,26 +39,46 @@ const ollama = new Ollama({
 const PORT = 3000;
 const MODEL = 'qwen3.5:9b';
 
+const QUESTIONS_PATH = path.resolve('data/questions');
 const ESSAYS_PATH = path.resolve('data/essays');
 const RESULTS_PATH = path.resolve('data/essays');
 
-app.get('/api/subjects', (req, res) => {
+app.get('/api/subjects', async (req, res) => {
   try {
     const subjects = JSON.parse(fs.readFileSync(subjectsFileName, "utf-8"));
-    const result = subjects.map((subject: Subject) => {
-      const questions = [...subject.questions];
+    const result = await Promise.all(
+      subjects.map(async (subject: Subject) => {
+        const questions = [...subject.questions];
 
-      for (let i = questions.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        for (let i = questions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [questions[i], questions[j]] = [questions[j], questions[i]];
+        }
 
-        [questions[i], questions[j]] = [questions[j], questions[i]];
-      }
+        const selectedQuestions = questions.slice(0, 100);
 
-      return {
-        ...subject,
-        questions: questions.slice(0, 100)
-      };
-    });
+        const questionsWithContent = await Promise.all(
+          selectedQuestions.map(async (question: Question) => {
+            const contentPath = path.join(
+              QUESTIONS_PATH,
+              `${question.contentFile}.txt`
+            );
+
+            const content = await fs.promises.readFile(contentPath, "utf-8");
+
+            return {
+              ...question,
+              content
+            };
+          })
+        );
+
+        return {
+          ...subject,
+          questions: questionsWithContent
+        };
+      })
+    );
 
     res.send(result);
   } catch(error: unknown) {
@@ -74,6 +94,14 @@ app.patch('/api/subjects', (req, res) => {
     const name = req.body.name;
     if (name) {
       const modifications = req.body;
+      if (modifications.questions) {
+        modifications.questions = modifications.questions.map(
+          (question: Question) => {
+            const { content, ...questionWithoutContent } = question;
+            return questionWithoutContent;
+          }
+        );
+      }
       const currentSubjects = JSON.parse(fs.readFileSync(subjectsFileName, "utf-8"));
       const modifiedIndex = currentSubjects.findIndex((subject: Subject) => subject.name === name);
       const changedSubject = { ...currentSubjects[modifiedIndex], ...modifications};

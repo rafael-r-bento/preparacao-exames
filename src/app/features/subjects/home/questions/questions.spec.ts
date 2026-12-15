@@ -87,49 +87,4 @@ describe('Questions', () => {
       );
     });
   });
-
-  describe('loadQuestionContent', () => {
-    it('should load question content', () => {
-      const result = component.loadQuestionContent('question.txt');
-
-      result.subscribe(content => {
-        expect(content).toBe('Test content');
-      });
-
-      expect(subjectService.getContent).toHaveBeenCalledWith('question.txt');
-    });
-
-    it('should reuse cached question content', () => {
-      const initialCalls = subjectService.getContent.mock.calls.length;
-
-      const first = component.loadQuestionContent('question.txt');
-      const second = component.loadQuestionContent('question.txt');
-
-      expect(first).toBe(second);
-      expect(subjectService.getContent).toHaveBeenCalledTimes(initialCalls + 1);
-    });
-
-    it('should return an empty string when content is null', () => {
-      subjectService.getContent.mockReturnValue(of(null));
-
-      component.loadQuestionContent('question.md').subscribe(content => {
-        expect(content).toBe('');
-      });
-    });
-
-    it('should handle errors when loading question content', () => {
-      const consoleSpy = vi.spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      subjectService.getContent.mockReturnValue(
-        throwError(() => new Error('Failed to load question content'))
-      );
-
-      component.loadQuestionContent('question.md').subscribe(content => {
-        expect(content).toBe('');
-      });
-
-      expect(consoleSpy).toHaveBeenCalled();
-    });
-  });
 });

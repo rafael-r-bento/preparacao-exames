@@ -47,6 +47,5 @@ Thumbs.db
 scripts/*
 !scripts/create-question-files.sh
 !scripts/generate-question-entries.sh
-public/questions/*
 public/subjects/*
 data/*

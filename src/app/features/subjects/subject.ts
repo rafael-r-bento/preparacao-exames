@@ -12,6 +12,7 @@ export interface Question {
   contentFile: string;
   alternatives: string[];
   answer: string;
+  content?: string;
 }
 
 export interface Essay {

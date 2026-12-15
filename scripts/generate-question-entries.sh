@@ -19,7 +19,7 @@ for ((i=1; i<=TOTAL; i++)); do
 {
   "exam": "${EXAM//_/ }",
   "id": "$i",
-  "contentFile": "questions/${EXAM}/${ID}",
+  "contentFile": "${EXAM}/${ID}",
   "alternatives": [
     "C",
     "E"
