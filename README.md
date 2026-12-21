@@ -120,3 +120,6 @@ enunciado, a resposta do candidato e a correção gerada pelo modelo.
   como argumentos. Em seguida, gera um arquivo .txt contendo um registro JSON para cada questão,
   com o nome da prova, o ID sequencial, o caminho do arquivo de conteúdo, as alternativas
   ("C" e "E") e o campo de resposta vazio.
+- `scripts/split-question-files.sh`: lê o arquivo `questions.txt` e separa questões identificadas
+  por números isolados, salvando cada uma em um arquivo .txt individual, nomeado sequencialmente
+  com três dígitos (ex.: `001.txt`, `002.txt`, `003.txt`).

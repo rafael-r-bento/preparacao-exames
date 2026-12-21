@@ -4,7 +4,7 @@ EXAM=$1
 TOTAL=$2
 
 if [ -z "$EXAM" ] || [ -z "$TOTAL" ]; then
-  echo "Uso: ./scripts/generate-questions.sh BCB_2024 120"
+  echo "Uso: ./generate-questions.sh BCB_2024 120"
   exit 1
 fi
 
@@ -18,7 +18,7 @@ for ((i=1; i<=TOTAL; i++)); do
   cat >> "$OUTPUT" <<EOF
 {
   "exam": "${EXAM//_/ }",
-  "id": "$i",
+  "id": $i,
   "contentFile": "${EXAM}/${ID}",
   "alternatives": [
     "C",
