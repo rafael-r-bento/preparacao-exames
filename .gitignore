@@ -45,6 +45,7 @@ Thumbs.db
 
 # Project files
 scripts/*
+!scripts/consolidate-questions.sh
 !scripts/create-question-files.sh
 !scripts/generate-question-entries.sh
 data/*

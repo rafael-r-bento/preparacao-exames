@@ -120,3 +120,6 @@ enunciado, a resposta do candidato e a correção gerada pelo modelo.
   como argumentos. Em seguida, gera um arquivo .txt contendo um registro JSON para cada questão,
   com o nome da prova, o ID sequencial, o caminho do arquivo de conteúdo, as alternativas
   ("C" e "E") e o campo de resposta vazio.
+- `scripts/consolidate-questions`: reúne o conteúdo dos arquivos .txt do diretório atual, em ordem
+  natural de nome, em um único arquivo `consolidado.txt`, identificando cada conteúdo pelo nome do
+  arquivo de origem.
